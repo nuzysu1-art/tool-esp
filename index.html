@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>CS2 ESP Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e0e0e0;
+            line-height: 1.6;
+            overflow-x: hidden;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(0, 255, 0, 0.1);
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+        }
+
+        .header h1 {
+            font-size: 1.8em;
+            color: #00ff00;
+            text-shadow: 0 0 10px #00ff00;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 0.9em;
+            color: #00ff00;
+            opacity: 0.8;
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .map-section {
+            background: rgba(30, 30, 50, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #00ff00;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.2);
+        }
+
+        .map-section h2 {
+            color: #00ff00;
+            margin-bottom: 10px;
+            font-size: 1.3em;
+            text-shadow: 0 0 5px #00ff00;
+        }
+
+        #espMap {
+            width: 100%;
+            max-width: 100%;
+            height: 400px;
+            background: #0f0f1e;
+            border: 2px solid #00ff00;
+            border-radius: 5px;
+            cursor: pointer;
+            box-shadow: inset 0 0 10px rgba(0, 255, 0, 0.1);
+            display: block;
+        }
+
+        .map-legend {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 5px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85em;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 2px solid #00ff00;
+        }
+
+        .legend-color.terrorist {
+            background: #ff0000;
+        }
+
+        .legend-color.ct {
+            background: #0066ff;
+        }
+
+        .info-section {
+            background: rgba(30, 30, 50, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #00ff00;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.2);
+        }
+
+        .info-section h2 {
+            color: #00ff00;
+            margin-bottom: 10px;
+            font-size: 1.3em;
+            text-shadow: 0 0 5px #00ff00;
+        }
+
+        .controls {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 12px;
+            border: 2px solid #00ff00;
+            border-radius: 5px;
+            font-size: 0.85em;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            background: rgba(0, 0, 0, 0.5);
+            color: #00ff00;
+            text-shadow: 0 0 5px #00ff00;
+            flex: 1;
+            min-width: 100px;
+        }
+
+        .btn:active {
+            background: rgba(0, 255, 0, 0.2);
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.5);
+        }
+
+        .btn-danger {
+            border-color: #ff3333;
+            color: #ff3333;
+        }
+
+        .btn-danger:active {
+            background: rgba(255, 51, 51, 0.2);
+            box-shadow: 0 0 15px rgba(255, 51, 51, 0.5);
+        }
+
+        .enemy-list {
+            max-height: 400px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .enemy-item {
+            background: rgba(0, 0, 0, 0.3);
+            border-left: 4px solid #00ff00;
+            padding: 12px;
+            border-radius: 5px;
+        }
+
+        .enemy-item.terrorist {
+            border-left-color: #ff0000;
+        }
+
+        .enemy-item.ct {
+            border-left-color: #0066ff;
+        }
+
+        .enemy-name {
+            font-weight: bold;
+            font-size: 1em;
+            margin-bottom: 5px;
+            color: #00ff00;
+        }
+
+        .enemy-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            font-size: 0.8em;
+            margin-bottom: 8px;
+        }
+
+        .enemy-detail {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .enemy-detail label {
+            color: #00cc00;
+        }
+
+        .enemy-detail value {
+            color: #e0e0e0;
+        }
+
+        .health-bar {
+            width: 100%;
+            height: 18px;
+            background: #1a1a1a;
+            border: 1px solid #00ff00;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .health-fill {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000;
+            font-weight: bold;
+            font-size: 0.7em;
+            transition: width 0.2s ease;
+        }
+
+        .health-high {
+            background: linear-gradient(90deg, #00cc00, #00ff00);
+        }
+
+        .health-medium {
+            background: linear-gradient(90deg, #ffff00, #ffcc00);
+        }
+
+        .health-low {
+            background: linear-gradient(90deg, #ff6600, #ff0000);
+        }
+
+        .loading {
+            text-align: center;
+            color: #00ff00;
+            padding: 20px;
+            font-style: italic;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 15px;
+            border-top: 2px solid #00ff00;
+            color: #00cc00;
+            opacity: 0.7;
+            font-size: 0.85em;
+            margin-top: 20px;
+        }
+
+        .enemy-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .enemy-list::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+        }
+
+        .enemy-list::-webkit-scrollbar-thumb {
+            background: #00ff00;
+            border-radius: 10px;
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.5em;
+            }
+
+            #espMap {
+                height: 300px;
+            }
+
+            .btn {
+                font-size: 0.8em;
+                padding: 8px 10px;
+            }
+
+            .enemy-list {
+                max-height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🎮 CS2 ESP Tool</h1>
+            <p>Hiển thị vị trí kẻ địch và máu</p>
+        </header>
+
+        <div class="main-content">
+            <div class="map-section">
+                <h2>📍 Bản Đồ Thực Thế</h2>
+                <canvas id="espMap"></canvas>
+                <div class="map-legend">
+                    <div class="legend-item">
+                        <span class="legend-color terrorist"></span>
+                        <span>Terrorist (T)</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color ct"></span>
+                        <span>CT</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-section">
+                <h2>👥 Danh Sách Kẻ Địch</h2>
+                
+                <div class="controls">
+                    <button id="refreshBtn" class="btn">🔄 Làm Mới</button>
+                    <button id="simulateBtn" class="btn">⚡ Mô Phỏng</button>
+                    <button id="clearBtn" class="btn btn-danger">🗑️ Xóa</button>
+                </div>
+
+                <div id="enemyList" class="enemy-list">
+                    <p class="loading">Đang tải dữ liệu...</p>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <p>© 2026 CS2 ESP Tool | v1.0.0</p>
+        </footer>
+    </div>
+
+    <script>
+        // Dữ liệu kẻ địch lưu trữ cục bộ
+        let enemies = [
+            { id: 1, name: 'Enemy1', x: 100, y: 150, health: 75, maxHealth: 100, team: 'T' },
+            { id: 2, name: 'Enemy2', x: 250, y: 200, health: 50, maxHealth: 100, team: 'T' },
+            { id: 3, name: 'Enemy3', x: 180, y: 300, health: 100, maxHealth: 100, team: 'T' },
+            { id: 4, name: 'Enemy4', x: 320, y: 120, health: 25, maxHealth: 100, team: 'CT' },
+        ];
+
+        let canvas = document.getElementById('espMap');
+        let ctx = canvas.getContext('2d');
+        let animationId = null;
+
+        // Thiết lập kích thước canvas
+        function resizeCanvas() {
+            let container = canvas.parentElement;
+            canvas.width = container.offsetWidth - 30;
+            canvas.height = 400;
+            if (window.innerWidth <= 480) {
+                canvas.height = 300;
+            }
+        }
+
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        // Khởi tạo
+        document.addEventListener('DOMContentLoaded', () => {
+            updateEnemyList();
+            drawMap();
+
+            document.getElementById('refreshBtn').addEventListener('click', () => {
+                updateEnemyList();
+                drawMap();
+            });
+
+            document.getElementById('simulateBtn').addEventListener('click', simulateMovement);
+            document.getElementById('clearBtn').addEventListener('click', clearMap);
+
+            animate();
+        });
+
+        // Vẽ bản đồ
+        function drawMap() {
+            let mapWidth = canvas.width;
+            let mapHeight = canvas.height;
+
+            // Xóa canvas
+            ctx.fillStyle = '#0f0f1e';
+            ctx.fillRect(0, 0, mapWidth, mapHeight);
+
+            // Vẽ lưới
+            ctx.strokeStyle = 'rgba(0, 255, 0, 0.1)';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= mapWidth; i += 40) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i, mapHeight);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(0, i);
+                ctx.lineTo(mapWidth, i);
+                ctx.stroke();
+            }
+
+            // Vẽ kẻ địch
+            enemies.forEach(enemy => {
+                drawEnemy(enemy);
+            });
+        }
+
+        // Vẽ một kẻ địch
+        function drawEnemy(enemy) {
+            let circleColor = enemy.team === 'T' ? '#ff0000' : '#0066ff';
+            let healthBarColor = getHealthColor(enemy.health, enemy.maxHealth);
+
+            // Vẽ vòng tròn
+            ctx.beginPath();
+            ctx.arc(enemy.x, enemy.y, 6, 0, Math.PI * 2);
+            ctx.fillStyle = circleColor;
+            ctx.fill();
+            ctx.strokeStyle = '#00ff00';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Tên kẻ địch
+            ctx.fillStyle = '#00ff00';
+            ctx.font = 'bold 11px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(enemy.name, enemy.x, enemy.y - 15);
+
+            // Thanh máu
+            let barWidth = 25;
+            let barHeight = 3;
+            let barX = enemy.x - barWidth / 2;
+            let barY = enemy.y + 12;
+
+            ctx.fillStyle = '#1a1a1a';
+            ctx.fillRect(barX, barY, barWidth, barHeight);
+            ctx.strokeStyle = '#00ff00';
+            ctx.strokeRect(barX, barY, barWidth, barHeight);
+
+            let healthPercentage = enemy.health / enemy.maxHealth;
+            ctx.fillStyle = healthBarColor;
+            ctx.fillRect(barX, barY, barWidth * healthPercentage, barHeight);
+
+            // Số máu
+            ctx.fillStyle = '#00ff00';
+            ctx.font = '9px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(`${enemy.health}/${enemy.maxHealth}`, enemy.x, enemy.y + 25);
+        }
+
+        // Lấy màu thanh máu
+        function getHealthColor(health, maxHealth) {
+            let percentage = health / maxHealth;
+            if (percentage > 0.5) {
+                return '#00ff00';
+            } else if (percentage > 0.25) {
+                return '#ffff00';
+            } else {
+                return '#ff0000';
+            }
+        }
+
+        // Cập nhật danh sách kẻ địch
+        function updateEnemyList() {
+            const enemyListDiv = document.getElementById('enemyList');
+            
+            if (enemies.length === 0) {
+                enemyListDiv.innerHTML = '<p class="loading">Không có kẻ địch nào</p>';
+                return;
+            }
+
+            let html = '';
+            enemies.forEach(enemy => {
+                let healthPercentage = (enemy.health / enemy.maxHealth) * 100;
+                let healthClass = healthPercentage > 50 ? 'health-high' : healthPercentage > 25 ? 'health-medium' : 'health-low';
+                let teamClass = enemy.team === 'T' ? 'terrorist' : 'ct';
+                let teamName = enemy.team === 'T' ? 'Terrorist' : 'Counter-Terrorist';
+
+                html += `
+                    <div class="enemy-item ${teamClass}">
+                        <div class="enemy-name">${enemy.name} (ID: ${enemy.id})</div>
+                        <div class="enemy-info">
+                            <div class="enemy-detail">
+                                <label>Đội:</label>
+                                <value>${teamName}</value>
+                            </div>
+                            <div class="enemy-detail">
+                                <label>Vị Trí:</label>
+                                <value>(${Math.round(enemy.x)}, ${Math.round(enemy.y)})</value>
+                            </div>
+                        </div>
+                        <div class="health-bar">
+                            <div class="health-fill ${healthClass}" style="width: ${healthPercentage}%">
+                                ${Math.round(healthPercentage)}%
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            enemyListDiv.innerHTML = html;
+        }
+
+        // Mô phỏng chuyển động
+        function simulateMovement() {
+            enemies.forEach(enemy => {
+                enemy.x = Math.random() * (canvas.width - 50) + 25;
+                enemy.y = Math.random() * (canvas.height - 50) + 25;
+                enemy.health = Math.max(0, enemy.health + (Math.random() - 0.5) * 40);
+            });
+
+            updateEnemyList();
+            drawMap();
+        }
+
+        // Xóa tất cả
+        function clearMap() {
+            if (confirm('Xóa tất cả kẻ địch?')) {
+                enemies = [];
+                updateEnemyList();
+                drawMap();
+            }
+        }
+
+        // Animation loop
+        function animate() {
+            drawMap();
+            animationId = requestAnimationFrame(animate);
+        }
+
+        // Click trên canvas để xem tọa độ
+        canvas.addEventListener('click', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            console.log(`Tọa độ: (${Math.round(x)}, ${Math.round(y)})`);
+        });
+    </script>
+</body>
+</html>
